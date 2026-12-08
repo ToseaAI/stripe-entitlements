@@ -17,6 +17,7 @@ import {
 
 const KEY = /^[a-z][a-z0-9-]{0,31}$/u;
 const ENTITLEMENT_KEY = /^[a-z][a-z0-9_]{0,63}$/u;
+const DEPRECATED_FEATURES = new Set(["rollback"]);
 const ROOT_FIELDS = new Set(["plans", "credit_packs"]);
 const PLAN_FIELDS = new Set([
   "name",
@@ -75,6 +76,11 @@ function parseFeatures(value: unknown, planKey: string): ReadonlySet<string> {
   }
   if (features.some((feature) => !ENTITLEMENT_KEY.test(feature))) {
     throw new TypeError(`plans.${planKey}.features contains an invalid key`);
+  }
+  if (features.some((feature) => DEPRECATED_FEATURES.has(feature))) {
+    throw new TypeError(
+      `plans.${planKey}.features contains deprecated feature 'rollback'`,
+    );
   }
   return new Set(features);
 }

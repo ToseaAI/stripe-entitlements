@@ -4,23 +4,12 @@ import type {
   CatalogResponse,
   Entitlement,
 } from "@/lib/types";
+import {
+  FEATURE_LABELS,
+  LIMIT_PRESENTATION,
+} from "@tosea/stripe-entitlements";
 import { creditAmountFromDecimal } from "@/lib/credit-amount";
 import referenceCatalogSource from "@/reference-catalog.json";
-
-const featureLabels: Record<string, string> = {
-  pdf_to_ppt: "PDF to PowerPoint",
-  image_to_ppt: "Image to PowerPoint",
-  batch_conversion: "Batch conversion",
-  api_access: "API access",
-  priority_queue: "Priority queue",
-};
-
-const limitLabels: Record<string, { label: string; unit?: string }> = {
-  max_file_mb: { label: "Maximum file size", unit: "MB" },
-  max_pages_per_job: { label: "Maximum pages per job", unit: "pages" },
-  concurrent_jobs: { label: "Concurrent jobs", unit: "jobs" },
-  api_keys: { label: "API keys", unit: "keys" },
-};
 
 function planEntitlements(
   monthlyCredits: string,
@@ -39,14 +28,14 @@ function planEntitlements(
     },
     ...features.map((key) => ({
       key,
-      label: featureLabels[key] ?? key,
+      label: FEATURE_LABELS[key] ?? key,
       value: true,
     })),
     ...Object.entries(limits).map(([key, value]) => ({
       key,
-      label: limitLabels[key]?.label ?? key,
+      label: LIMIT_PRESENTATION[key]?.[0] ?? key,
       value,
-      unit: limitLabels[key]?.unit,
+      unit: LIMIT_PRESENTATION[key]?.[1] ?? undefined,
     })),
   ];
 }

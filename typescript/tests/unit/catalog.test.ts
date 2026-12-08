@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -83,7 +86,7 @@ describe("shared plan catalog", () => {
     const tradeoff = Object.freeze({
       ...pro,
       monthlyCredits: starter.monthlyCredits,
-      features: new Set(["api_access"]),
+      features: new Set(["auto_fix"]),
       limits: Object.freeze({ team_members: 5 }),
     });
 
@@ -238,7 +241,7 @@ describe("shared plan catalog", () => {
               starter.key,
               {
                 ...starter,
-                features: ["api_access"] as unknown as ReadonlySet<string>,
+                features: ["auto_fix"] as unknown as ReadonlySet<string>,
               },
             ],
           ]),
@@ -349,4 +352,30 @@ describe("shared plan catalog", () => {
       );
     },
   );
+
+  it("rejects deprecated feature 'rollback' when loading a catalog", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "catalog-rollback-"));
+    try {
+      const catalogPath = join(dir, "plans.toml");
+      await writeFile(
+        catalogPath,
+        `[plans.starter]
+name = "Starter"
+description = "Starter plan"
+currency = "usd"
+rank = 10
+monthly_credits = 300
+month_usd = 19
+year_usd = 137
+features = ["rollback"]
+`,
+        "utf-8",
+      );
+      await expect(PlanCatalog.fromToml(catalogPath)).rejects.toThrow(
+        "plans.starter.features contains deprecated feature 'rollback'",
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

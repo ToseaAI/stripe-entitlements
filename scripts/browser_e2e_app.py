@@ -276,8 +276,8 @@ def create_app() -> FastAPI:
             "/internal/v1/entitlements/check",
             {
                 **owner_payload,
-                "required_features": ["pdf_to_ppt"],
-                "required_limits": {"max_file_mb": 30},
+                "required_features": [],
+                "required_limits": {"connected_sites": 1},
             },
         )
         if entitlement.get("allowed") is not True:

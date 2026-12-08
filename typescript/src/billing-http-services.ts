@@ -45,25 +45,10 @@ import {
 import type { BillingInterval, JsonValue, PgTimestamp } from "./types.js";
 import { isPlainRecord, isPrintable } from "./validation.js";
 
+import { FEATURE_LABELS, LIMIT_PRESENTATION } from "./plan-schema.js";
+
 const MAX_JSON_BODY_BYTES = 64 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-
-const FEATURE_LABELS: Readonly<Record<string, string>> = {
-  pdf_to_ppt: "PDF to PowerPoint",
-  image_to_ppt: "Image to PowerPoint",
-  batch_conversion: "Batch conversion",
-  api_access: "API access",
-  priority_queue: "Priority queue",
-};
-
-const LIMIT_PRESENTATION: Readonly<
-  Record<string, readonly [label: string, unit: string | null]>
-> = {
-  max_file_mb: ["Maximum file size", "MB"],
-  max_pages_per_job: ["Maximum pages per job", "pages"],
-  concurrent_jobs: ["Concurrent jobs", "jobs"],
-  api_keys: ["API keys", "keys"],
-};
 
 class RequestContractError extends Error {}
 

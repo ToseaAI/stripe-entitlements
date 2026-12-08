@@ -213,8 +213,8 @@ describe("service-identity protected internal API", () => {
     })(
       jsonRequest("/internal/v1/entitlements/check", {
         owner_external_ref: owner,
-        required_features: ["pdf_to_ppt"],
-        required_limits: { max_file_mb: 30 },
+        required_features: [],
+        required_limits: { connected_sites: 1 },
       }),
     );
     const payload = (await response.json()) as Record<string, unknown>;
@@ -222,9 +222,9 @@ describe("service-identity protected internal API", () => {
     expect(response.status).toBe(200);
     expect(payload).toMatchObject({
       allowed: true,
-      features: { pdf_to_ppt: true },
+      features: {},
       limits: {
-        max_file_mb: { requested: 30, maximum: 30, allowed: true },
+        connected_sites: { requested: 1, maximum: 1, allowed: true },
       },
       credits: {
         balance: "300",

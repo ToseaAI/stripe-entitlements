@@ -578,8 +578,8 @@ function jobHandler(input: {
     const owner = { owner_external_ref: identity.externalRef };
     const entitlement = await internalPost("/internal/v1/entitlements/check", {
       ...owner,
-      required_features: ["pdf_to_ppt"],
-      required_limits: { max_file_mb: 30 },
+      required_features: [],
+      required_limits: { connected_sites: 1 },
     });
     if (entitlement?.["allowed"] !== true) {
       return jsonResponse(409, { detail: "product Job is not entitled" });

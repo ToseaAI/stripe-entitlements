@@ -79,6 +79,13 @@ export function SuccessScreen({
           setState("confirmed");
           return;
         }
+        if (nextAttempt === 2 && expectedCheckoutSessionId) {
+          fetch("/api/billing/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ checkout_session_id: expectedCheckoutSessionId }),
+          }).catch(() => undefined);
+        }
       } catch (caught) {
         if (cancelled) return;
         setLastError(
@@ -160,6 +167,13 @@ export function SuccessScreen({
     setState("validating");
     setLastError(null);
     setAttempt(0);
+    if (expectedCheckoutSessionId) {
+      fetch("/api/billing/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ checkout_session_id: expectedCheckoutSessionId }),
+      }).catch(() => undefined);
+    }
     setPollRun((run) => run + 1);
   }
 

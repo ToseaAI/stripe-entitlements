@@ -30,6 +30,7 @@ export * from "./kernel.js";
 export * from "./ordering.js";
 export * from "./pack-reconcile.js";
 export * from "./plan-changes.js";
+export * from "./plan-schema.js";
 export * from "./resources.js";
 export {
   AnnualGrantBatchResult,

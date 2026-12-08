@@ -197,11 +197,11 @@ describe("billing screens", () => {
         const entitlements = plan.entitlements
           .filter(
             (entitlement) =>
-              tradeoff !== "feature removal" || entitlement.key !== "pdf_to_ppt",
+              tradeoff !== "feature removal" || entitlement.key !== "auto_fix",
           )
           .map((entitlement) => {
-            if (tradeoff === "limit reduction" && entitlement.key === "max_file_mb") {
-              return { ...entitlement, value: 20 };
+            if (tradeoff === "limit reduction" && entitlement.key === "connected_sites") {
+              return { ...entitlement, value: 2 };
             }
             if (
               tradeoff === "credit reduction" &&
@@ -237,9 +237,9 @@ describe("billing screens", () => {
         within(proCard).queryByText("Everything in Starter, plus:"),
       ).not.toBeInTheDocument();
       if (tradeoff === "feature removal") {
-        expect(proCard).not.toHaveTextContent("PDF to PowerPoint");
+        expect(proCard).not.toHaveTextContent("Auto-Fix Engine");
       } else if (tradeoff === "limit reduction") {
-        expect(proCard).toHaveTextContent("Maximum file size: 20 MB");
+        expect(proCard).toHaveTextContent("Connected sites: 2 sites");
       } else {
         expect(proCard).toHaveTextContent(
           "Credits per monthly grant: 100 credits",

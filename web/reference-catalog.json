@@ -3,70 +3,73 @@
     {
       "key": "starter",
       "name": "Starter",
-      "description": "Core conversion tools for individual workflows.",
+      "description": "Core WordPress health checks, error diagnosis, and log retention for single sites.",
       "currency": "USD",
       "rank": 10,
       "monthly_credits": "300",
       "month_usd": 19,
       "year_usd": 137,
-      "features": [
-        "pdf_to_ppt",
-        "image_to_ppt"
-      ],
+      "features": [],
       "limits": {
-        "max_file_mb": 30,
-        "max_pages_per_job": 100,
+        "connected_sites": 1,
         "concurrent_jobs": 1,
-        "api_keys": 0
+        "max_pages_per_crawl": 100,
+        "log_retention_days": 30
       }
     },
     {
       "key": "pro",
       "name": "Pro",
-      "description": "Higher limits, batch conversion, and API access.",
+      "description": "Automated safe fixes with restore points, helper plugins, and multi-site WordPress QA.",
       "currency": "USD",
       "rank": 20,
       "monthly_credits": "1000",
       "month_usd": 49,
       "year_usd": 353,
       "features": [
-        "pdf_to_ppt",
-        "image_to_ppt",
-        "batch_conversion",
-        "api_access"
+        "auto_fix",
+        "helper_plugins"
       ],
       "limits": {
-        "max_file_mb": 100,
-        "max_pages_per_job": 500,
-        "concurrent_jobs": 5,
-        "api_keys": 5
+        "connected_sites": 5,
+        "concurrent_jobs": 3,
+        "max_pages_per_crawl": 500,
+        "log_retention_days": 90
       }
     },
     {
       "key": "ultra",
-      "name": "Ultra",
-      "description": "Priority processing and high-volume automation limits.",
+      "name": "Agency",
+      "description": "Priority queue and high-volume agency QA limits.",
       "currency": "USD",
       "rank": 30,
       "monthly_credits": "4000",
       "month_usd": 149,
       "year_usd": 1073,
       "features": [
-        "pdf_to_ppt",
-        "image_to_ppt",
-        "batch_conversion",
-        "api_access",
+        "auto_fix",
+        "helper_plugins",
         "priority_queue"
       ],
       "limits": {
-        "max_file_mb": 250,
-        "max_pages_per_job": 2000,
-        "concurrent_jobs": 20,
-        "api_keys": 25
+        "connected_sites": 25,
+        "concurrent_jobs": 10,
+        "max_pages_per_crawl": 2000,
+        "log_retention_days": 365
       }
     }
   ],
   "credit_packs": [
+    {
+      "key": "boost-50",
+      "name": "Boost 50",
+      "description": "boost50",
+      "currency": "USD",
+      "rank": 5,
+      "credits": "50",
+      "price_usd": 10,
+      "expires_days": 365
+    },
     {
       "key": "boost-100",
       "name": "Boost 100",

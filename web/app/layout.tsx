@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Schibsted_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
-import { DemoNotice } from "@/components/DemoNotice";
+import { AppShell } from "@/components/AppShell";
+import { AuthProvider } from "@/components/AuthProvider";
 import { LocaleProvider } from "@/components/LocaleProvider";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import {
   absoluteSiteUrl,
   allowIndexing,
@@ -111,12 +110,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
     >
       <body>
-        <LocaleProvider>
-          <SiteHeader />
-          <DemoNotice />
-          <main className="shell page">{children}</main>
-          <SiteFooter />
-        </LocaleProvider>
+        <AuthProvider>
+          <LocaleProvider>
+            <AppShell>{children}</AppShell>
+          </LocaleProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -3979,3 +3979,232 @@ body:has(.app-page) .demo-reset:hover {
     display: none;
   }
 }
+
+/* ===== Full-width Dashboard Layout (Account & Admin) ===== */
+.dashboard-header-inner {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-inline: 1.5rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 64px;
+}
+
+.dashboard-shell-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.dashboard-page {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: calc(100vh - 65px);
+  background: #f8fafc;
+}
+
+.dashboard-sidebar {
+  width: 260px !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
+  background: #ffffff !important;
+  border-right: 1px solid #e2e8f0 !important;
+  position: sticky !important;
+  top: 65px !important;
+  height: calc(100vh - 65px) !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justifyContent: space-between !important;
+  padding: 1.25rem 0.875rem !important;
+  z-index: 20;
+}
+
+.dashboard-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.dashboard-sidebar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.dashboard-main {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  width: calc(100% - 260px) !important;
+  padding: 1.75rem 2.25rem 4rem !important;
+  background: #f8fafc !important;
+  overflow-y: auto !important;
+}
+
+body:has(.dashboard-page) {
+  background: #f8fafc;
+}
+
+body:has(.dashboard-page) .shell.page {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+body:has(.dashboard-page) .site-header {
+  border-bottom: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+}
+
+body:has(.dashboard-page) .site-header .shell {
+  max-width: 100% !important;
+  padding-inline: 1.5rem !important;
+}
+
+body:has(.dashboard-page) .site-footer {
+  display: none !important;
+}
+
+/* Premium SaaS Dashboard Design Elements */
+.saas-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.saas-card:hover {
+  border-color: #cbd5e1;
+}
+
+.saas-stat-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justifyContent: space-between;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.saas-stat-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+}
+
+.saas-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #475569;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.saas-nav-btn:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.saas-nav-btn.active {
+  color: #0f172a;
+  background: #e2e8f0;
+  font-weight: 600;
+}
+
+.saas-nav-category {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 0.75rem 0.75rem 0.35rem;
+  margin-top: 0.5rem;
+}
+
+/* Pulsing Live Dot */
+.live-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #10b981;
+  display: inline-block;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulseGreen 2s infinite;
+}
+
+@keyframes pulseGreen {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* Dark Credit Pack Card (Matching reference attachment) */
+.credit-pack-dark-container {
+  background: radial-gradient(circle at top right, #1e293b, #0b132b 70%);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 2.25rem;
+  color: #ffffff;
+  box-shadow: 0 20px 40px -15px rgba(11, 19, 43, 0.4);
+}
+
+.credit-pack-dark-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 1.5rem;
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  justifyContent: space-between;
+  transition: all 0.2s ease;
+}
+
+.credit-pack-dark-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 900px) {
+  .dashboard-page {
+    flex-direction: column !important;
+  }
+  .dashboard-sidebar {
+    width: 100% !important;
+    min-width: 100% !important;
+    height: auto !important;
+    position: relative !important;
+    top: 0 !important;
+    border-right: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+  .dashboard-main {
+    padding: 1.25rem 1rem !important;
+    width: 100% !important;
+  }
+}

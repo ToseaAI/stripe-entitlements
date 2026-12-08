@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChangePreviewDialog } from "@/components/ChangePreviewDialog";
 import { ErrorState, LoadingState } from "@/components/AsyncState";
 import { useLocale } from "@/components/LocaleProvider";
+import { useAuth } from "@/components/AuthProvider";
 import {
   creditAmountFromEntitlement,
   formatCreditDecimal,
@@ -13,6 +14,7 @@ import {
   annualEquivalentMonthly,
   annualSavings,
   annualSavingsPercent,
+  formatDate,
   formatMoney,
   priceFor,
 } from "@/lib/money";
@@ -59,6 +61,7 @@ export function PricingScreen({
   internalRedirect = browserInternalRedirect,
 }: PricingScreenProps) {
   const { numberLocale, t } = useLocale();
+  const { user } = useAuth();
   const [interval, setInterval] = useState<BillingInterval>("month");
   const [catalog, setCatalog] = useState<CatalogResponse | null>(
     initialCatalog ?? null,
@@ -70,6 +73,7 @@ export function PricingScreen({
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [cancelingChange, setCancelingChange] = useState(false);
   function requestKey(kind: "checkout" | "preview", planKey: string) {
     const identity = `${kind}:${planKey}:${interval}`;
     return { identity, value: idempotencyKeyForIntent(identity) };
@@ -77,36 +81,57 @@ export function PricingScreen({
 
   const load = useCallback(async () => {
     try {
-      const [nextCatalog, nextAccount] = await Promise.all([
-        api.getCatalog(),
-        api.getAccount(),
-      ]);
-      setError(null);
+      const nextCatalog = await api.getCatalog();
       setCatalog(nextCatalog);
-      setAccount(nextAccount);
+      if (user) {
+        try {
+          const nextAccount = await api.getAccount();
+          setAccount(nextAccount);
+        } catch {
+          // Keep account null if session expired
+        }
+      } else {
+        setAccount(null);
+      }
+      setError(null);
     } catch (caught) {
       setError(errorMessage(caught));
     }
-  }, [api]);
+  }, [api, user]);
 
   useEffect(() => {
     let active = true;
-    void Promise.all([api.getCatalog(), api.getAccount()])
-      .then(([nextCatalog, nextAccount]) => {
+    void (async () => {
+      try {
+        const nextCatalog = await api.getCatalog();
         if (!active) return;
-        setError(null);
         setCatalog(nextCatalog);
-        setAccount(nextAccount);
-      })
-      .catch((caught: unknown) => {
+        if (user) {
+          try {
+            const nextAccount = await api.getAccount();
+            if (!active) return;
+            setAccount(nextAccount);
+          } catch {
+            // Keep account null if unauthenticated
+          }
+        } else {
+          setAccount(null);
+        }
+        setError(null);
+      } catch (caught: unknown) {
         if (active) setError(errorMessage(caught));
-      });
+      }
+    })();
     return () => {
       active = false;
     };
-  }, [api]);
+  }, [api, user]);
 
   async function choose(plan: CatalogPlan) {
+    if (!user) {
+      window.location.href = `/login?returnTo=${encodeURIComponent("/pricing")}`;
+      return;
+    }
     if (!account) return;
     const hasSubscription =
       account.plan_key !== "free" &&
@@ -119,6 +144,25 @@ export function PricingScreen({
     setMessage(null);
     try {
       if (hasSubscription) {
+        if (account.pending_change && account.pending_change.target_plan_key !== plan.key) {
+          // A different plan change (such as a scheduled downgrade) was scheduled.
+          // Automatically cancel it first so Stripe and the database allow immediate upgrade/switch.
+          try {
+            const token = typeof window !== "undefined" ? localStorage.getItem("wn_token") : null;
+            const cancelRes = await fetch("/api/billing/change/cancel", {
+              method: "POST",
+              headers: {
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              },
+            });
+            if (cancelRes.ok) {
+              const freshAccount = await api.getAccount();
+              setAccount(freshAccount);
+            }
+          } catch {
+            // Proceed to preview attempt
+          }
+        }
         const nextPreview = await api.previewPlanChange(
           {
             plan_key: plan.key,
@@ -161,6 +205,10 @@ export function PricingScreen({
   }
 
   async function buyCreditPack(pack: CatalogCreditPack) {
+    if (!user) {
+      window.location.href = `/login?returnTo=${encodeURIComponent("/pricing")}`;
+      return;
+    }
     if (!account) return;
     const busyIdentity = `pack:${pack.key}`;
     const intent = `credit-pack:${pack.key}`;
@@ -308,12 +356,92 @@ export function PricingScreen({
       </div>
 
       {message ? <p className="success-banner" role="status">{message}</p> : null}
-      {!account && !error ? (
+      {account?.pending_change ? (
+        <div
+          role="status"
+          style={{
+            background: "#eff6ff",
+            border: "1px solid #bfdbfe",
+            borderRadius: "8px",
+            padding: "1rem 1.25rem",
+            marginBottom: "1.5rem",
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "1rem",
+            color: "#1e40af",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "0.75rem", flex: 1, minWidth: 260 }}>
+            <span style={{ fontSize: "1.35rem", lineHeight: 1 }}>ℹ️</span>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>
+                {t("Plan downgrade scheduled for {{date}}", {
+                  date: formatDate(account.pending_change.effective_at, numberLocale),
+                })}
+              </div>
+              <div style={{ fontSize: "0.875rem", color: "#1e40af", marginTop: "0.25rem", lineHeight: 1.5 }}>
+                {t(
+                  "You have scheduled a plan change to {{target}} ({{interval}}). You remain on your active {{current}} plan until {{date}}. To upgrade to Ultra or choose another plan now, cancel this scheduled downgrade below.",
+                  {
+                    target: sortedPlans.find((p) => p.key === account.pending_change?.target_plan_key)?.name ?? account.pending_change.target_plan_key,
+                    interval: account.pending_change.target_interval,
+                    current: sortedPlans.find((p) => p.key === account.plan_key)?.name ?? account.plan_key,
+                    date: formatDate(account.pending_change.effective_at, numberLocale),
+                  },
+                )}
+              </div>
+            </div>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={async () => {
+                setCancelingChange(true);
+                try {
+                  const token = localStorage.getItem("wn_token");
+                  const res = await fetch("/api/billing/change/cancel", {
+                    method: "POST",
+                    headers: {
+                      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
+                  });
+                  if (res.ok) {
+                    await load();
+                  } else {
+                    const data = await res.json().catch(() => ({}));
+                    alert(data.error || "Failed to cancel scheduled change");
+                  }
+                } finally {
+                  setCancelingChange(false);
+                }
+              }}
+              disabled={cancelingChange}
+              style={{
+                padding: "0.5rem 1.1rem",
+                background: "#ffffff",
+                color: "#1e40af",
+                border: "1px solid #93c5fd",
+                borderRadius: "6px",
+                fontWeight: 600,
+                fontSize: "0.85rem",
+                cursor: cancelingChange ? "wait" : "pointer",
+                whiteSpace: "nowrap",
+                boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+              }}
+            >
+              {cancelingChange ? "Canceling…" : "Cancel Scheduled Downgrade"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {!account && !error && user ? (
         <p className="account-loading" role="status">
           {t("Plans are ready. Loading the authenticated account state…")}
         </p>
       ) : null}
-      {error ? (
+      {error && !account?.pending_change ? (
         <div className="inline-error" role="alert">
           <span>{error}</span>
           <button className="button ghost" onClick={() => void load()} type="button">
@@ -348,6 +476,11 @@ export function PricingScreen({
             account.plan_key === plan.key &&
             account.plan_interval === interval;
           const cancellationPending = account?.pending_cancellation != null;
+          const hasPendingChange = account?.pending_change != null;
+          const isPendingTarget =
+            hasPendingChange &&
+            account?.pending_change?.target_plan_key === plan.key &&
+            account?.pending_change?.target_interval === interval;
           return (
             <article
               className={featured ? "plan-card pricing-featured" : "plan-card"}
@@ -434,22 +567,27 @@ export function PricingScreen({
                   interval: t(interval),
                 })}
                 aria-busy={busyKey === plan.key}
-                className="button primary full"
-                disabled={!account || current || cancellationPending || busyKey !== null}
+                className={isPendingTarget ? "button secondary full" : "button primary full"}
+                disabled={!account || current || cancellationPending || isPendingTarget || busyKey !== null}
                 onClick={() => void choose(plan)}
                 type="button"
+                style={isPendingTarget ? { background: "#dbeafe", color: "#1e40af", borderColor: "#93c5fd" } : undefined}
               >
                 {!account
                   ? t("Loading account…")
                   : current
                   ? t("Current plan")
+                  : isPendingTarget
+                  ? t("Downgrade scheduled")
                   : cancellationPending
                     ? t("Cancellation scheduled")
                   : busyKey === plan.key
                     ? t("Preparing…")
-                    : account.plan_key === "free" || account.plan_interval === null
-                      ? t("Start {{name}}", { name: plan.name })
-                      : t("Preview {{name}} change", { name: plan.name })}
+                  : hasPendingChange
+                    ? t("Switch to {{name}}", { name: plan.name })
+                  : account.plan_key === "free" || account.plan_interval === null
+                    ? t("Start {{name}}", { name: plan.name })
+                    : t("Preview {{name}} change", { name: plan.name })}
               </button>
             </article>
           );

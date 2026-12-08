@@ -4,6 +4,7 @@ import {
   type AuthAccountAdapter,
 } from "./auth.js";
 import { PlanCatalog } from "./catalog.js";
+import { CreditAmount } from "./credit-amount.js";
 import { CheckoutCoordinator } from "./checkout.js";
 import type { Settings } from "./config.js";
 import { loadSettings, stripeTestMode } from "./config.js";
@@ -214,10 +215,32 @@ export class BillingKernel {
       options.settings ?? loadSettings(options.environment ?? process.env);
     const catalog =
       options.catalog ??
-      (await PlanCatalog.fromToml(
-        settings.planCatalogPath,
-        settings.lookupPrefix,
-      ));
+      (settings.planCatalogPath && settings.planCatalogPath !== "db://plans"
+        ? await PlanCatalog.fromToml(
+            settings.planCatalogPath,
+            settings.lookupPrefix,
+          )
+        : new PlanCatalog(
+            new Map([
+              [
+                "placeholder",
+                {
+                  key: "placeholder",
+                  name: "Placeholder",
+                  description: "Placeholder plan",
+                  currency: "usd",
+                  rank: 1,
+                  monthUsd: 1,
+                  yearUsd: 1,
+                  monthlyCredits: CreditAmount.fromAtoms(1_000_000n),
+                  recommended: false,
+                  features: new Set<string>(),
+                  limits: {},
+                },
+              ],
+            ]) as unknown as ConstructorParameters<typeof PlanCatalog>[0],
+            settings.lookupPrefix,
+          ));
     const database =
       options.database ??
       new Database(settings.databaseUrl, databasePoolOptions(settings));

@@ -46,6 +46,7 @@ const ROUTES: ReadonlyMap<string, RouteDefinition> = new Map([
     { kind: "authenticated", operation: "confirmPlanChange" },
   ],
   ["POST /webhooks/stripe", { kind: "webhook" }],
+  ["POST /api/webhooks/stripe", { kind: "webhook" }],
   ["GET /api/cron/annual-grants", { kind: "cron", job: "annual-grants" }],
   ["GET /api/cron/reconcile", { kind: "cron", job: "reconcile" }],
 ]);

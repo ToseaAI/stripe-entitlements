@@ -33,12 +33,16 @@ export function defaultMigrationDirectory(): string {
 /** Locate the canonical plan catalog in a source checkout or packed npm artifact. */
 export function defaultPlanCatalogPath(): string {
   const moduleDirectory = dirname(fileURLToPath(import.meta.url));
-  return firstReadable(
-    [
-      resolve(moduleDirectory, "plans.toml"),
-      resolve(moduleDirectory, "../plans.toml"),
-      resolve(moduleDirectory, "../../plans.toml"),
-    ],
-    "plan catalog",
-  );
+  try {
+    return firstReadable(
+      [
+        resolve(moduleDirectory, "plans.toml"),
+        resolve(moduleDirectory, "../plans.toml"),
+        resolve(moduleDirectory, "../../plans.toml"),
+      ],
+      "plan catalog",
+    );
+  } catch {
+    return "db://plans";
+  }
 }

@@ -144,18 +144,17 @@ Stable plan rank—not price—decides whether a move is an upgrade or downgrade
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Starter | $19 | $137 | $11.42/mo | $91 | 300 |
 | Pro | $49 | $353 | $29.42/mo | $235 | 1,000 |
-| Ultra | $149 | $1,073 | $89.42/mo | $715 | 4,000 |
+| Agency (`ultra`) | $149 | $1,073 | $89.42/mo | $715 | 4,000 |
 
-| Entitlement | Starter | Pro | Ultra |
+| Entitlement | Starter | Pro | Agency (`ultra`) |
 | --- | ---: | ---: | ---: |
-| PDF/image → PowerPoint | yes | yes | yes |
-| Batch conversion | no | yes | yes |
-| API access | no | yes | yes |
-| Priority queue | no | no | yes |
-| Maximum file size | 30 MB | 100 MB | 250 MB |
-| Maximum pages per job | 100 | 500 | 2,000 |
-| Concurrent jobs | 1 | 5 | 20 |
-| API keys | 0 | 5 | 25 |
+| Auto-Fix with Restore Points & Rollback | no | yes | yes |
+| Helper & MU-Plugin Toolkit | no | yes | yes |
+| Priority Queue | no | no | yes |
+| Connected sites | 1 | 5 | 25 |
+| Concurrent jobs | 1 | 3 | 10 |
+| Max pages per crawl | 100 | 500 | 2,000 |
+| Log retention | 30 days | 90 days | 365 days |
 
 Yearly savings are display information only. A yearly price may be lower, equal to, or
 higher than 12 monthly payments; the UI claims a saving only when it is truly lower.

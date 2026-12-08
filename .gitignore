@@ -21,3 +21,5 @@ htmlcov/
 .coverage
 test-results/
 .vercel/
+stripe.exe
+*.exe

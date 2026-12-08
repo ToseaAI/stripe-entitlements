@@ -4,9 +4,8 @@ type BillingRouteHandlerLoader = () => Promise<BillingRouteHandler>;
 let productionHandler: Promise<BillingRouteHandler> | undefined;
 
 async function loadProductionHandler(): Promise<BillingRouteHandler> {
-  productionHandler ??= import("@tosea/stripe-entitlements/next").then(
-    ({ environmentNextBillingRouteHandler }) =>
-      environmentNextBillingRouteHandler,
+  productionHandler ??= import("@/lib/billing-server").then(
+    ({ customBillingRouteHandler }) => customBillingRouteHandler,
   );
   return productionHandler;
 }

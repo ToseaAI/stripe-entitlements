@@ -95,14 +95,14 @@ describe("owner-bound entitlement facade", () => {
     const service = new EntitlementService(database, catalog);
 
     const allowed = await service.check(owner, {
-      requiredFeatures: ["pdf_to_ppt"],
-      requiredLimits: { max_file_mb: 30, max_pages_per_job: 100 },
+      requiredFeatures: [],
+      requiredLimits: { connected_sites: 1, max_pages_per_crawl: 100 },
     });
     const deniedFeature = await service.check(owner, {
-      requiredFeatures: ["api_access"],
+      requiredFeatures: ["auto_fix"],
     });
     const deniedLimit = await service.check(owner, {
-      requiredLimits: { max_file_mb: 31 },
+      requiredLimits: { connected_sites: 2 },
     });
     const missing = await service.check(`v1:user:${randomUUID()}`);
 
@@ -111,12 +111,12 @@ describe("owner-bound entitlement facade", () => {
       reason: "allowed",
       entitlementsEnforceable: true,
       creditsSpendable: true,
-      features: { pdf_to_ppt: true },
+      features: {},
     });
     expect(allowed.creditBalance.atoms).toBe(STARTER_ATOMS);
-    expect(allowed.limits["max_file_mb"]).toEqual({
-      requested: 30,
-      maximum: 30,
+    expect(allowed.limits["connected_sites"]).toEqual({
+      requested: 1,
+      maximum: 1,
       allowed: true,
     });
     expect(deniedFeature.reason).toBe("feature_not_available");
@@ -139,8 +139,8 @@ describe("owner-bound entitlement facade", () => {
     const decision = await new EntitlementService(database, catalog).check(
       owner,
       {
-        requiredFeatures: ["pdf_to_ppt"],
-        requiredLimits: { max_file_mb: 1 },
+        requiredFeatures: ["auto_fix"],
+        requiredLimits: { connected_sites: 1 },
       },
     );
 
@@ -149,7 +149,7 @@ describe("owner-bound entitlement facade", () => {
       reason: "entitlement_not_enforceable",
       entitlementsEnforceable: false,
       creditsSpendable: false,
-      features: { pdf_to_ppt: false },
+      features: { auto_fix: false },
     });
     expect(decision.creditBalance.atoms).toBe(0n);
     expect(decision.creditExpiresAt).toBeNull();
@@ -162,7 +162,7 @@ describe("owner-bound entitlement facade", () => {
     const service = new EntitlementService(database, catalog);
 
     const decision = await service.check(owner, {
-      requiredFeatures: ["pdf_to_ppt"],
+      requiredFeatures: ["auto_fix"],
     });
     const charged = await service.charge(owner, "25", "pack-only-job");
     const after = await service.check(owner);
@@ -171,7 +171,7 @@ describe("owner-bound entitlement facade", () => {
       allowed: false,
       reason: "entitlement_not_enforceable",
       creditsSpendable: true,
-      features: { pdf_to_ppt: false },
+      features: { auto_fix: false },
     });
     expect(decision.creditBalance.atoms).toBe(100_000_000n);
     expect(charged.balance.atoms).toBe(75_000_000n);

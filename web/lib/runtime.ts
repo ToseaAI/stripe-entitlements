@@ -1,7 +1,5 @@
 import {
-  createDemoBearerAuth,
-  createE2ERouteAuth,
-  noAuthAdapter,
+  createUserSessionAuth,
 } from "@/lib/auth";
 import {
   createHttpBillingApi,
@@ -151,11 +149,7 @@ export function getBillingApi(): BillingApi {
           baseUrl: configuredBillingApiBaseUrl(
             process.env.NEXT_PUBLIC_BILLING_API_BASE_URL,
           ),
-          auth: demoToken
-            ? createDemoBearerAuth(demoToken)
-            : e2eRouteAuthSentinel
-              ? createE2ERouteAuth(e2eRouteAuthSentinel)
-              : noAuthAdapter,
+          auth: createUserSessionAuth(),
         });
   }
   return runtimeApi;

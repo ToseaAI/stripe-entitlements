@@ -31,6 +31,19 @@ export function createDemoBearerAuth(token: string): AuthAdapter {
   };
 }
 
+export function createUserSessionAuth(): AuthAdapter {
+  return {
+    kind: "production",
+    async getAccessToken() {
+      if (typeof window !== "undefined") {
+        const stored = window.localStorage.getItem("wn_token");
+        if (stored) return stored;
+      }
+      return "public-guest-token";
+    },
+  };
+}
+
 export function createE2ERouteAuth(sentinel: string): AuthAdapter {
   if (sentinel !== E2E_ROUTE_AUTH_SENTINEL) {
     throw new Error("Production E2E route authentication sentinel is invalid.");
